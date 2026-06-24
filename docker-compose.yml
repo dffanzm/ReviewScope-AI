@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: reviewscope_db
+    restart: always
+    environment:
+      POSTGRES_USER: reviewscope
+      POSTGRES_PASSWORD: reviewscope_password
+      POSTGRES_DB: reviewscope_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: reviewscope_backend
+    restart: always
+    environment:
+      - DATABASE_URL=postgresql://reviewscope:reviewscope_password@db:5432/reviewscope_db
+      - JWT_SECRET=supersecretkey_change_in_production
+      - TOKENIZERS_PARALLELISM=false
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    volumes:
+      - ./backend:/app
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: reviewscope_frontend
+    restart: always
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
