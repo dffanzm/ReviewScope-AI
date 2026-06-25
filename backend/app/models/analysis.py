@@ -17,5 +17,6 @@ class Analysis(Base):
     app_url = Column(String, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     stats = Column(JSON, nullable=True)
+    status = Column(String, default="completed") # pending, scraping, analyzing, completed, failed
 
     reviews = relationship("Review", back_populates="analysis", cascade="all, delete-orphan")
